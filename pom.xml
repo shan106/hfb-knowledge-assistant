@@ -41,6 +41,13 @@
             <groupId>dev.langchain4j</groupId>
             <artifactId>langchain4j-anthropic</artifactId>
         </dependency>
+
+        <!-- LangChain4j logs through SLF4J; this binding discards those logs to keep the console clean -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-nop</artifactId>
+            <version>2.0.20</version>
+        </dependency>
     </dependencies>
 
     <build>
