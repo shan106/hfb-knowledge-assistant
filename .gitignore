@@ -1,0 +1,23 @@
+# Build output
+target/
+
+# Secrets (API keys never go into Git)
+.env
+.env.*
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+*.code-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local tool configuration
+.claude/
+CLAUDE.md
