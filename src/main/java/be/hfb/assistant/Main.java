@@ -1,6 +1,7 @@
 package be.hfb.assistant;
 
 import dev.langchain4j.data.document.Document;
+import dev.langchain4j.memory.chat.MessageWindowChatMemory;
 import dev.langchain4j.model.anthropic.AnthropicChatModel;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.rag.content.retriever.ContentRetriever;
@@ -14,6 +15,8 @@ public class Main {
 
     private static final String DEFAULT_MODEL = "claude-sonnet-5-5";
     private static final Path DOCUMENTS_FOLDER = Path.of("documents");
+    // How many messages (questions and answers together) the assistant remembers.
+    private static final int MEMORY_SIZE = 10;
 
     public static void main(String[] args) {
         String apiKey = System.getenv("ANTHROPIC_API_KEY");
@@ -46,9 +49,11 @@ public class Main {
 
         // AiServices creates an object that implements our Assistant interface.
         // The content retriever adds the relevant document chunks to every question (RAG).
+        // The chat memory sends the last messages along, so follow-up questions work.
         Assistant assistant = AiServices.builder(Assistant.class)
                 .chatModel(model)
                 .contentRetriever(contentRetriever)
+                .chatMemory(MessageWindowChatMemory.withMaxMessages(MEMORY_SIZE))
                 .build();
 
         chatLoop(assistant, documents.size(), modelName);
