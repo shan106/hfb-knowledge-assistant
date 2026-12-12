@@ -42,6 +42,12 @@
             <artifactId>langchain4j-anthropic</artifactId>
         </dependency>
 
+        <!-- Small embedding model (BGE small, English, quantized) that runs inside the JVM: no extra API needed -->
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-embeddings-bge-small-en-v15-q</artifactId>
+        </dependency>
+
         <!-- LangChain4j logs through SLF4J; this binding discards those logs to keep the console clean -->
         <dependency>
             <groupId>org.slf4j</groupId>
