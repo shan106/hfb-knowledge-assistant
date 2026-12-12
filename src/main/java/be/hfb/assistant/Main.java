@@ -8,6 +8,7 @@ import dev.langchain4j.service.AiServices;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Scanner;
 
 public class Main {
 
@@ -40,7 +41,7 @@ public class Main {
             System.out.println("Error: " + e.getMessage());
             return;
         }
-        System.out.println("Loaded " + documents.size() + " documents. Building the knowledge base...");
+        System.out.println("Building the knowledge base...");
         ContentRetriever contentRetriever = KnowledgeBase.createContentRetriever(documents);
 
         // AiServices creates an object that implements our Assistant interface.
@@ -50,16 +51,38 @@ public class Main {
                 .contentRetriever(contentRetriever)
                 .build();
 
-        String question = "How much money do I get back per kilometre when I use my own car?";
-        System.out.println("Model:    " + modelName);
-        System.out.println("Question: " + question);
+        chatLoop(assistant, documents.size(), modelName);
+    }
 
-        try {
-            String answer = assistant.chat(question);
-            System.out.println("Answer:   " + answer);
-        } catch (RuntimeException e) {
-            // For example a wrong API key, an unknown model name or no internet connection.
-            System.out.println("Error while contacting Claude: " + e.getMessage());
+    private static void chatLoop(Assistant assistant, int documentCount, String modelName) {
+        System.out.println();
+        System.out.println("=== HFB Knowledge Assistant ===");
+        System.out.println("Knowledge base: " + documentCount + " documents | Model: " + modelName);
+        System.out.println("Ask a question about HFB procedures. Type 'exit' to quit.");
+
+        Scanner scanner = new Scanner(System.in);
+        while (true) {
+            System.out.print("\nYou: ");
+            if (!scanner.hasNextLine()) {
+                break; // no more input, for example when the input stream is closed
+            }
+            String question = scanner.nextLine().trim();
+
+            if (question.equalsIgnoreCase("exit")) {
+                break;
+            }
+            if (question.isEmpty()) {
+                continue;
+            }
+
+            try {
+                String answer = assistant.chat(question);
+                System.out.println("Assistant: " + answer);
+            } catch (RuntimeException e) {
+                // For example a wrong API key, an unknown model name or no internet connection.
+                System.out.println("Error while contacting Claude: " + e.getMessage());
+            }
         }
+        System.out.println("Goodbye!");
     }
 }
