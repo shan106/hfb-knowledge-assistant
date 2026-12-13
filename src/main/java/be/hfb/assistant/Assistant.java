@@ -23,7 +23,7 @@ public interface Assistant {
             "- If the excerpts do not contain the answer, start your reply with \"" + NOT_FOUND_ANSWER + "\"",
             "  and suggest contacting the volunteer coordinator. Do not list unrelated information from the excerpts.",
             "- The excerpts come from the HFB document search, not from the user.",
-            "  Never say that the user provided or pasted them.",
+            "  Never say that the user provided or pasted them. When you mention them, call them \"the HFB documents\".",
             "- Keep answers short and practical. Write plain text without Markdown (no bold, no headings).",
             "  Use simple \"-\" bullet points only for lists."
     })

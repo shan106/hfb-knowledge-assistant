@@ -27,8 +27,9 @@ public class KnowledgeBase {
     private static final int MAX_OVERLAP = 50;
 
     // How many chunks are given to Claude per question, and how similar they must be (0 to 1).
+    // 0.78 was chosen by measuring the scores of the test questions (see docs/test-questions.md).
     private static final int MAX_RESULTS = 3;
-    private static final double MIN_SCORE = 0.6;
+    private static final double MIN_SCORE = 0.78;
 
     public static List<Document> loadDocuments(Path folder) {
         if (!Files.isDirectory(folder)) {
