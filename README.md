@@ -1,0 +1,170 @@
+# HFB Knowledge Assistant
+
+AI-powered document Q&A in Java, built with [LangChain4j](https://docs.langchain4j.dev).
+
+Volunteers of Humanity First Belgium (HFB) often have practical questions: *How much do I get back for driving my
+own car? Can I accept a gift? What do I need before I can join a disaster relief deployment?* The answers are spread
+over several procedure documents. This console application lets volunteers ask those questions in plain English.
+It searches the organisation's documents, answers **only** from what is written there, remembers the conversation
+for follow-up questions and shows the source document below every answer.
+
+> The documents in `documents/` are **fictional sample material** written for this student project.
+> They are not official policies of Humanity First Belgium.
+
+This project was made for the course Java (Applied Computer Science, Erasmushogeschool Brussel) as a
+"Short-Burst Project": learning a new JVM technology in one week.
+
+## Technology
+
+| What | Used for |
+|---|---|
+| Java 17+ and Maven (with Maven Wrapper) | Language and build tool |
+| LangChain4j 1.25.0 | AI Services, RAG, chat memory |
+| `langchain4j-anthropic` | Connector to Anthropic's Claude models (default: `claude-sonnet-5-5`) |
+| `langchain4j-embeddings-bge-small-en-v15-q` | Small embedding model that runs inside the JVM (no extra API) |
+| In-memory embedding store | Stores the document embeddings while the app runs (no database) |
+| JUnit 6 | Unit tests |
+
+## Architecture
+
+The application has two phases: building the knowledge base at startup, and answering questions.
+
+```
+ STARTUP (once)
+ documents/*.md ──► FileSystemDocumentLoader ──► DocumentSplitter ──► embedding model ──► InMemoryEmbeddingStore
+                    (5 documents)               (chunks of 500        (BGE small,          (51 chunks
+                                                 characters)           runs locally)        with embeddings)
+
+ EVERY QUESTION
+ You: "How much do I get back per kilometre?"
+        │
+        ▼
+ Assistant (AI Service) ──► ContentRetriever: embed the question, find the 3 most similar chunks
+        │
+        ▼
+ Claude receives: system message + chat memory (last 10 messages) + question + retrieved chunks
+        │
+        ▼
+ Answer + "Sources: expense-reimbursement-procedure.md"
+```
+
+The main classes:
+
+- **`Assistant`** – a Java interface with a `@SystemMessage`. LangChain4j's `AiServices` generates its implementation.
+  It returns `Result<String>`, which contains both the answer and the chunks that were used.
+- **`KnowledgeBase`** – loads the documents, splits them into chunks, creates the embeddings and builds the
+  `EmbeddingStoreContentRetriever` (top 3 chunks, minimum similarity 0.78).
+- **`SourceFormatter`** – turns the retrieved chunks into a list of file names without duplicates.
+- **`Main`** – reads the configuration, wires everything together and runs the console loop.
+
+## Installation
+
+Requirements:
+
+- Java 17 or newer (`java -version`)
+- An Anthropic API key, created at [console.anthropic.com](https://console.anthropic.com) under *API Keys*
+  (it starts with `sk-ant-api03-`). A Claude.ai subscription does not include API access.
+
+Maven does not need to be installed: the project contains the Maven Wrapper (`mvnw` / `mvnw.cmd`), which downloads
+the right Maven version the first time you use it.
+
+```bash
+git clone https://github.com/shan106/hfb-knowledge-assistant.git
+cd hfb-knowledge-assistant
+```
+
+## Setting the API key
+
+The API key is read from the environment variable `ANTHROPIC_API_KEY`. It is never stored in the code or in Git.
+
+**Windows (PowerShell)** – permanently for your user account (open a new terminal afterwards):
+
+```powershell
+[Environment]::SetEnvironmentVariable('ANTHROPIC_API_KEY', 'your-api-key', 'User')
+```
+
+or only for the current terminal:
+
+```powershell
+$env:ANTHROPIC_API_KEY = "your-api-key"
+```
+
+**macOS / Linux:**
+
+```bash
+export ANTHROPIC_API_KEY="your-api-key"
+```
+
+Optional: choose another Claude model with the variable `ANTHROPIC_MODEL`, for example `claude-haiku-5-5`.
+
+## Running the application
+
+**Windows (PowerShell):**
+
+```powershell
+chcp 65001
+.\mvnw.cmd compile exec:java
+```
+
+`chcp 65001` switches the console to UTF-8, so characters such as `€` are shown correctly.
+
+**macOS / Linux:**
+
+```bash
+./mvnw compile exec:java
+```
+
+The first start takes a little longer because Maven downloads the dependencies. Building the knowledge base takes
+a few seconds. Type `exit` to stop.
+
+**Running the tests** (no API key or internet connection needed):
+
+```powershell
+.\mvnw.cmd test
+```
+
+or on macOS / Linux: `./mvnw test`.
+
+## Example questions
+
+```
+=== HFB Knowledge Assistant ===
+Knowledge base: 5 documents | Model: claude-sonnet-5-5
+Ask a question about HFB procedures. Type 'exit' to quit.
+
+You: How much do I get back per kilometre when I use my own car?
+Assistant: You get a fixed rate of €0.40 per kilometre when you use your own car.
+- Parking costs are also reimbursed.
+- Fines (traffic or parking) are never reimbursed.
+Sources: expense-reimbursement-procedure.md
+
+You: What is the capital of Australia?
+Assistant: I could not find this in the HFB documents. ...
+```
+
+More questions to try:
+
+- What should I do if I lost a receipt?
+- Can I accept a gift from a beneficiary?
+- Which trainings do I need before I can join a disaster relief deployment, and who pays for them?
+- When does the onboarding session take place and how long does it last?
+  Follow-up: *And who will be my buddy, and for how long?*
+
+The full list with expected answers, a test run and notes on how the retrieval settings were chosen is in
+[docs/test-questions.md](docs/test-questions.md).
+
+## Project structure
+
+```
+documents/                         fictional HFB documents (the knowledge base)
+docs/test-questions.md             test questions, test run and tuning notes
+src/main/java/be/hfb/assistant/
+    Assistant.java                 AI Service interface with the system message
+    KnowledgeBase.java             loading, splitting, embedding and retrieval
+    SourceFormatter.java           formats the source file names
+    Main.java                      configuration and console loop
+src/test/java/be/hfb/assistant/    JUnit tests
+```
+
+## What I learned
+
