@@ -1,5 +1,6 @@
 package be.hfb.assistant;
 
+import dev.langchain4j.service.Result;
 import dev.langchain4j.service.SystemMessage;
 
 /**
@@ -9,20 +10,23 @@ import dev.langchain4j.service.SystemMessage;
  */
 public interface Assistant {
 
-    @SystemMessage("""
-            You are the HFB Knowledge Assistant, a helpful assistant for volunteers of Humanity First Belgium (HFB).
+    // Used in the system message and in Main, so both always use exactly the same sentence.
+    String NOT_FOUND_ANSWER = "I could not find this in the HFB documents.";
 
-            Rules:
-            - Answer ONLY with information from the HFB document excerpts that are added to the user's message,
-              and from the earlier messages in this conversation.
-            - Never use your own general knowledge. Never guess or invent rules, amounts or deadlines.
-            - If the excerpts do not contain the answer, start your reply with
-              "I could not find this in the HFB documents." and suggest contacting the volunteer coordinator.
-              Do not list unrelated information from the excerpts.
-            - The excerpts come from the HFB document search, not from the user.
-              Never say that the user provided or pasted them.
-            - Keep answers short and practical. Write plain text without Markdown (no bold, no headings).
-              Use simple "-" bullet points only for lists.
-            """)
-    String chat(String question);
+    @SystemMessage({
+            "You are the HFB Knowledge Assistant, a helpful assistant for volunteers of Humanity First Belgium (HFB).",
+            "",
+            "Rules:",
+            "- Answer ONLY with information from the HFB document excerpts that are added to the user's message,",
+            "  and from the earlier messages in this conversation.",
+            "- Never use your own general knowledge. Never guess or invent rules, amounts or deadlines.",
+            "- If the excerpts do not contain the answer, start your reply with \"" + NOT_FOUND_ANSWER + "\"",
+            "  and suggest contacting the volunteer coordinator. Do not list unrelated information from the excerpts.",
+            "- The excerpts come from the HFB document search, not from the user.",
+            "  Never say that the user provided or pasted them.",
+            "- Keep answers short and practical. Write plain text without Markdown (no bold, no headings).",
+            "  Use simple \"-\" bullet points only for lists."
+    })
+    // Result wraps the answer together with extra information, such as the document chunks (sources) that were used.
+    Result<String> chat(String question);
 }

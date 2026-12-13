@@ -6,6 +6,7 @@ import dev.langchain4j.model.anthropic.AnthropicChatModel;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.rag.content.retriever.ContentRetriever;
 import dev.langchain4j.service.AiServices;
+import dev.langchain4j.service.Result;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -81,8 +82,17 @@ public class Main {
             }
 
             try {
-                String answer = assistant.chat(question);
+                Result<String> result = assistant.chat(question);
+                String answer = result.content();
                 System.out.println("Assistant: " + answer);
+
+                // Only show sources when the answer really came from the documents.
+                if (!answer.startsWith(Assistant.NOT_FOUND_ANSWER)) {
+                    String sources = SourceFormatter.format(result.sources());
+                    if (!sources.isEmpty()) {
+                        System.out.println(sources);
+                    }
+                }
             } catch (RuntimeException e) {
                 // For example a wrong API key, an unknown model name or no internet connection.
                 System.out.println("Error while contacting Claude: " + e.getMessage());
