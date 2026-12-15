@@ -12,6 +12,9 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Scanner;
 
+/**
+ * Starts the application: connects to Claude, builds the knowledge base and runs the console chat.
+ */
 public class Main {
 
     private static final String DEFAULT_MODEL = "claude-sonnet-5-5";
