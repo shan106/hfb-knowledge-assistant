@@ -58,14 +58,13 @@ class KnowledgeBaseTest {
 
     // Uses the local embedding model only, so this test needs no API key and no internet.
     @Test
-    void retrieverFindsTheExpenseProcedureForAMileageQuestion() {
+    void retrieverFindsTheFinancialPolicyForAnApprovalQuestion() {
         ContentRetriever retriever = KnowledgeBase.createContentRetriever(KnowledgeBase.loadDocuments(REAL_DOCUMENTS));
 
-        List<Content> results = retriever.retrieve(
-                Query.from("How much do I get back per kilometre when I use my own car?"));
+        List<Content> results = retriever.retrieve(Query.from("Who must approve an expense of €3,000?"));
 
         assertFalse(results.isEmpty());
         String bestMatch = results.get(0).textSegment().metadata().getString(Document.FILE_NAME);
-        assertEquals("expense-reimbursement-procedure.md", bestMatch);
+        assertEquals("financial-policy.md", bestMatch);
     }
 }

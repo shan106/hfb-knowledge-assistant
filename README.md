@@ -2,11 +2,11 @@
 
 AI-powered document Q&A in Java, built with [LangChain4j](https://docs.langchain4j.dev).
 
-An organisation like Humanity First Belgium (HFB) has many governance documents: policies, procedures and a code of
-conduct. They describe how things must be done, for example how to submit expenses, how to handle donations or which
-rules apply during a disaster relief deployment. These documents are long and formal, so finding one specific rule
-means reading through all of them. This console application lets you ask questions about the governance documents in
-plain English. It searches the documents, answers **only** from what is written there, remembers the conversation
+An organisation like Humanity First Belgium (HFB) has many governance documents: statutes, rules for the Board and
+the General Assembly, and policies on finances, integrity and privacy. They describe how things must be done, for
+example who approves an expense, what to do with a conflict of interest or how to report a data breach. These
+documents are long and formal, so finding one specific rule means reading through all of them. This console
+application lets you ask questions about the governance documents in plain English. It searches the documents, answers **only** from what is written there, remembers the conversation
 for follow-up questions and shows the source document below every answer.
 
 > The documents in `documents/` are **fictional sample material** written for this student project.
@@ -33,11 +33,11 @@ The application has two phases: building the knowledge base at startup, and answ
 ```
  STARTUP (once)
  documents/*.md ──► FileSystemDocumentLoader ──► DocumentSplitter ──► embedding model ──► InMemoryEmbeddingStore
-                    (5 documents)               (chunks of 500        (BGE small,          (51 chunks
+                    (5 documents)               (chunks of 500        (BGE small,          (56 chunks
                                                  characters)           runs locally)        with embeddings)
 
  EVERY QUESTION
- You: "How much do I get back per kilometre?"
+ You: "Who must approve an expense of €3,000?"
         │
         ▼
  Assistant (AI Service) ──► ContentRetriever: embed the question, find the 3 most similar chunks
@@ -46,7 +46,7 @@ The application has two phases: building the knowledge base at startup, and answ
  Claude receives: system message + chat memory (last 10 messages) + question + retrieved chunks
         │
         ▼
- Answer + "Sources: expense-reimbursement-procedure.md"
+ Answer + "Sources: financial-policy.md"
 ```
 
 The main classes:
@@ -131,25 +131,25 @@ or on macOS / Linux: `./mvnw test`.
 ```
 === HFB Knowledge Assistant ===
 Knowledge base: 5 documents | Model: claude-sonnet-5-5
-Ask a question about HFB procedures. Type 'exit' to quit.
+Ask a question about the HFB governance documents. Type 'exit' to quit.
 
-You: How much do I get back per kilometre when I use my own car?
-Assistant: You get a fixed rate of €0.40 per kilometre when you use your own car.
-- Parking costs are also reimbursed.
-- Fines (traffic or parking) are never reimbursed.
-Sources: expense-reimbursement-procedure.md
+You: Who must approve an expense of €3,000?
+Assistant: An expense of €3,000 must be approved by both the treasurer and the chair. The HFB documents say that
+expenses from €1,000 to €5,000 need approval from these two people.
+- An expense may never be split into smaller parts to avoid a higher level of approval.
+Sources: financial-policy.md
 
-You: What is the capital of Australia?
-Assistant: I could not find this in the HFB documents. ...
+You: How much money did HFB raise in donations last year?
+Assistant: I could not find this in the HFB documents. Please contact the secretary of the Board for this information.
 ```
 
 More questions to try:
 
-- What should I do if I lost a receipt?
-- Can I accept a gift from a beneficiary?
-- Which trainings do I need before I can join a disaster relief deployment, and who pays for them?
-- When does the onboarding session take place and how long does it last?
-  Follow-up: *And who will be my buddy, and for how long?*
+- What should a board member do when they have a conflict of interest?
+- Within how many hours must a data breach be reported, and to whom?
+- What majority is needed to change the statutes?
+- How often must the Board meet?
+  Follow-up: *And can they also decide by e-mail?*
 
 The full list with expected answers, a test run and notes on how the retrieval settings were chosen is in
 [docs/test-questions.md](docs/test-questions.md).

@@ -67,7 +67,7 @@ public class Main {
         System.out.println();
         System.out.println("=== HFB Knowledge Assistant ===");
         System.out.println("Knowledge base: " + documentCount + " documents | Model: " + modelName);
-        System.out.println("Ask a question about HFB procedures. Type 'exit' to quit.");
+        System.out.println("Ask a question about the HFB governance documents. Type 'exit' to quit.");
 
         Scanner scanner = new Scanner(System.in);
         while (true) {
