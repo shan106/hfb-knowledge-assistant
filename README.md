@@ -2,10 +2,11 @@
 
 AI-powered document Q&A in Java, built with [LangChain4j](https://docs.langchain4j.dev).
 
-Volunteers of Humanity First Belgium (HFB) often have practical questions: *How much do I get back for driving my
-own car? Can I accept a gift? What do I need before I can join a disaster relief deployment?* The answers are spread
-over several procedure documents. This console application lets volunteers ask those questions in plain English.
-It searches the organisation's documents, answers **only** from what is written there, remembers the conversation
+An organisation like Humanity First Belgium (HFB) has many governance documents: policies, procedures and a code of
+conduct. They describe how things must be done, for example how to submit expenses, how to handle donations or which
+rules apply during a disaster relief deployment. These documents are long and formal, so finding one specific rule
+means reading through all of them. This console application lets you ask questions about the governance documents in
+plain English. It searches the documents, answers **only** from what is written there, remembers the conversation
 for follow-up questions and shows the source document below every answer.
 
 > The documents in `documents/` are **fictional sample material** written for this student project.
