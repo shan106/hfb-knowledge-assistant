@@ -167,5 +167,3 @@ src/main/java/be/hfb/assistant/
 src/test/java/be/hfb/assistant/    JUnit tests
 ```
 
-## What I learned
-
